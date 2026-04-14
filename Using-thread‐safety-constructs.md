@@ -44,18 +44,18 @@ Entity locks are not blocked by entity list locks; a component may be added to a
 | ---- | ------ | ---- | ---- |
 | Add_Entity | Entity list | List | |
 | Get_Active_Tab | Entity list | Element | |
-| Get_Component_ID | Entity | *Either* | TBD--missing thread safety |
+| Get_Component_ID | Entity | *Either* | TBD |
 | Get_Component_Ptr | Entity | Element | Claim remains after call |
-| Get_Entities_Matching | Entity | *Either* | TBD--missing thread safety |
-| Initialize_World | Entity | List | TBD--missing thread safety |
+| Get_Entities_Matching | Entity | *Either* | TBD |
+| Initialize_World | Entity | List | TBD |
 | Initialize_World | Entity list | List | Via Add_Entity call |
-| Make_Widget | Entity | List | TBD--missing thread safety |
+| Make_Widget | Entity | List | TBD |
 | Make_Widget | Entity list | List | Via Add_Entity call |
-| Make_Widget_With_BG | Entity | List | TBD--missing thread safety |
+| Make_Widget_With_BG | Entity | List | TBD |
 | Make_Widget_With_BG | Entity list | List | Via Make_Widget call |
-| Move_Widget | Entity | *Either* | TBD--missing thread safety |
-| Move_Widget_By | Entity | *Either* | TBD--missing thread safety |
-| Remove_Entity | Entity | List | TBD--missing thread safety |
+| Move_Widget | Entity | *Either* | TBD |
+| Move_Widget_By | Entity | *Either* | TBD |
+| Remove_Entity | Entity | List | TBD |
 | Remove_Entity | Entity list | List | |
 | SelectionSystem | Entity list | Element | |
 | TabInitSystem | Entity list | List | |
