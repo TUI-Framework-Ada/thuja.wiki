@@ -1,4 +1,4 @@
-Thuja uses a few protected object types for implementing a system of claiming and releasing "locks" on objects. These types each include 2 sets of claiming and releasing subprograms. Despite the varying names of the subprograms, they all cover the same concepts: one is used for accessing a list element and allows multiple threads to hold a lock at once, and the other is used for adding or removing elements from the list (or "tampering with cursors") and only one may be held at a time.
+Thuja uses a few protected object types for implementing a system of claiming and releasing "locks" on objects. These types each include 2 sets of claiming and releasing subprograms. Despite the varying names of the subprograms, they all cover the same concepts: one is used for accessing a list element and allows multiple threads to hold a lock at once ("element"), and the other is used for adding or removing elements from the list (or "tampering with cursors") and only one may be held at a time ("list"). Since an element and list lock cannot be held at the same time, it is recommended to only claim list locks when necessary, and to release them as soon as possible.
 
 ## Entity list locks
 
@@ -35,3 +35,43 @@ Element locks for entities are automatically claimed when running `Get_Component
 List locks for entities require explicitly running `Claim_List` to gain access and `Release_List` to relinquish it.
 
 Entity locks are not blocked by entity list locks; a component may be added to an entity while another thread has either lock on the entity list it is stored in.
+
+## Subprograms that use locks
+
+### Which claim new locks
+
+| Name | Object | Claim type | Note |
+| ---- | ------ | ---- | ---- |
+| Add_Entity | Entity list | List | |
+| Get_Active_Tab | Entity list | Element | |
+| Get_Component_ID | Entity | *Either* | TBD--missing thread safety |
+| Get_Component_Ptr | Entity | Element | Claim remains after call |
+| Get_Entities_Matching | Entity | *Either* | TBD--missing thread safety |
+| Initialize_World | Entity | List | TBD--missing thread safety |
+| Initialize_World | Entity list | List | Via Add_Entity call |
+| Make_Widget | Entity | List | TBD--missing thread safety |
+| Make_Widget | Entity list | List | Via Add_Entity call |
+| Make_Widget_With_BG | Entity | List | TBD--missing thread safety |
+| Make_Widget_With_BG | Entity list | List | Via Make_Widget call |
+| Move_Widget | Entity | *Either* | TBD--missing thread safety |
+| Move_Widget_By | Entity | *Either* | TBD--missing thread safety |
+| Remove_Entity | Entity | List | TBD--missing thread safety |
+| Remove_Entity | Entity list | List | |
+| SelectionSystem | Entity list | Element | |
+| TabInitSystem | Entity list | List | |
+| TabSwitchSystem | Entity list | List | |
+
+### Which need existing locks
+
+| Name | Object | Claim type | Note |
+| ---- | ------ | ---- | ---- |
+| Add_Component | Entity | List | |
+| Get_Component | Entity | *Either* | |
+| Get_Component_IDs | Entity | *Either* | |
+| Get_Entity_Components | Entity list | *Either* | |
+| Get_Entities_Matching | Entity list | *Either* | |
+| Has_Component | Entity | *Either* | |
+| Move_Widget | Entity list | *Either* | |
+| Move_Widget_By | Entity list | *Either* | |
+| Mark_All_Flex_Dirty | Entity list | *Either* | |
+| Remove_Component | Entity | List | |
