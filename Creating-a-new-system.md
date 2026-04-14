@@ -1,12 +1,12 @@
 ## Basic structure
 
-All systems are intended to be able to run given only a list of entities. With Thuja, this is done by creating a system with a signature like the following:
+All systems are intended to be able to run when given only a list of entities. With Thuja, this is done by creating a procedure with a signature like the following:
 
 ```ada
 procedure MySystem (Entity_List_PO : in out ECS.Entity_Components_PO);
 ```
 
-To actually get into the internals of the system, we start by obtaining thread-safe access to the entity list. This is required because systems have to find the entities they wish to operate on, and if a new entity is added to the entity list while a system is iterating through it, that system could miss the entity, or even have its iteration become corrupted (this has been called "tampering with [the] cursor").
+To actually get into the internals of the system, we start by obtaining thread-safe access to the entity list. This is required because systems have to find the entities they wish to operate on, and if a new entity is added to the entity list while a system is iterating through it, that system could miss the entity, or even have its iteration become corrupted (this has been called "tampering with [the] cursor", in the context of Ada containers).
 
 ```ada
 procedure MySystem (Entity_List_PO : in out ECS.Entity_Components_PO) is
@@ -24,7 +24,9 @@ end MySystem;
 
 We now have a pointer to the entity list, from which we can start searching through the entities. We run `Claim_Reading` to get access to the entity list while telling the protected object wrapping it that we won't be adding or removing any entities.
 
-If we did want to add or remove entities, we'd have to release our locks on the entity list (and to be safest, exit any loops on the entity list we may be in), then run `Add_Entity` or `Remove_Entity` respectively. These subprograms run `Claim_Writing`, which blocks until all locks in use have been released. Neither of the claim subprograms will automatically release locks claimed earlier in the thread, so we have to release any locks we had claimed before those calls to avoid deadlocks. If we want to keep accessing entities after that, we'll have to re-claim the locks we released, so the library doesn't think it can still edit the list while we're using it
+If we did want to add or remove entities, we'd have to release our locks on the entity list (and to be safest, exit any loops on the entity list we may be in), then run `Add_Entity` or `Remove_Entity` respectively. These subprograms run `Claim_Writing`, which blocks until all locks in use have been released. Neither of the claim subprograms will automatically release locks claimed earlier in the thread, so we have to release any locks we had claimed before those calls to avoid deadlocks. If we want to keep accessing entities after that, we'll have to re-claim the locks we released, so the library doesn't think it can still edit the list while we're using it.
+
+For more information on the protected objects added by Thuja for access/edit management, please see the page on [using thread-safety constructs](https://github.com/TUI-Framework-Ada/thuja/wiki/Using-thread%E2%80%90safety-constructs).
 
 ## Finding entities
 
@@ -77,7 +79,7 @@ The following block may be used to easily set up access to any field of any comp
 
 ## Adding/removing components
 
-To add/remove a component to/from an entity, you'll first need to make sure you don't already have that entity claimed. To do so, you'll have to leave the scope of any blocks that have access to a component pointer obtained through `Get_Component_Ptr`. Once you don't have any entity locks lingering, you'll want to access the `PO` field of your entity's components list, and run its `Claim_List` subprogram. Then you can run either `Add_Component` or `Remove_Component` to perform their respective functions, with `Add_Component` taking the entire record to be added and `Remove_Component` taking either the ID of the component or the tag of its type.
+To add or remove a component to/from an entity, you'll first need to make sure you don't already have that entity claimed. To do so, you'll have to leave the scope of any blocks that have access to a component pointer obtained through `Get_Component_Ptr`--this is because leaving the scope of component pointers causes them to automatically release their entity locks as they deallocate. Once you don't have any entity locks remaining, you'll want to access the `PO` field of your entity's components list, and run its `Claim_List` subprogram. Then you can run either `Add_Component` or `Remove_Component` to perform their respective functions, with `Add_Component` taking the entire record to be added and `Remove_Component` taking either the ID of the component or the tag of its type.
 
 ```ada
 --  ...
@@ -102,11 +104,13 @@ To add/remove a component to/from an entity, you'll first need to make sure you 
 --  ...
 ```
 
-If you want to add or remove entities, please see the page on [using thread-safety constructs](https://github.com/TUI-Framework-Ada/thuja/wiki/Using-thread%E2%80%90safety-constructs) for more information.
-
 ## Example system
 
 ```ada
+----------
+--  Marquee Text System
+--  Rapidly scrolls text components left or right
+----------
 procedure MarqueeTextSystem (Entity_List_PO : in out ECS.Entity_Components_PO) is
    Entity_List : ECS.Entity_Components_Ptr;
    Search_Component_Tags : constant IDs.Component_Tag_Vector.Vector :=
@@ -140,12 +144,16 @@ begin
 
          --  Read/update component as needed by interacting with it through the view
          --  Here, we create an effect like a text marquee
+
+         --  Bounds check
          Text_Length := Ada.Strings.Unbounded.Length (Text_C.Text);
          if Text_Length > Positive'First then
             if Marquee_C.Direction = Left then
+               --  Slide to the left
                Text_C.Text := Text_C.Text (Positive'First+1 .. Text_Length)
                  & Text_C.Text (Positive'First);
             elsif Marquee_C.Direction = Right then
+               --  Slide to the right
                Text_C.Text := Text_C.Text (Text_Length)
                  & Text_C.Text (Positive'First .. Text_Length-1);
             end if;
