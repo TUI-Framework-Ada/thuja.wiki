@@ -24,7 +24,7 @@ end MySystem;
 
 We now have a pointer to the entity list, from which we can start searching through the entities. We run `Claim_Reading` to get access to the entity list while telling the protected object wrapping it that we won't be adding or removing any entities.
 
-If we did want to add or remove entities, we'd have to release our locks on the entity list (and to be safest, exit any loops on the entity list we may be in), then run `Add_Entity` or `Remove_Entity` respectively. These subprograms run `Claim_Writing`, which blocks until all locks in use have been released. Neither of the claim subprograms will automatically release locks claimed earlier in the thread, so we have to release any locks we had claimed before those calls to avoid deadlocks. If we want to keep accessing entities after that, we'll have to re-claim the locks we released, so the library doesn't think it can still edit the list while we're using it.
+If we did want to add or remove entities, we'd have to release our locks on the entity list, then run `Add_Entity` or `Remove_Entity` respectively. These subprograms run `Claim_Writing`, which blocks until all locks in use have been released. Neither of the claim subprograms will automatically release locks claimed earlier in the thread, so we have to release any locks we had claimed before those calls to avoid deadlocks. If we want to keep accessing entities after that, we'll have to re-claim the locks we released, so the library doesn't think it can still edit the list while we're using it.
 
 For more information on the protected objects added by Thuja for access/edit management, please see the page on [using thread-safety constructs](https://github.com/TUI-Framework-Ada/thuja/wiki/Using-thread%E2%80%90safety-constructs).
 
