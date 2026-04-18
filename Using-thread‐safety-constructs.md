@@ -43,22 +43,25 @@ Entity locks are not blocked by entity list locks; a component may be added to a
 | Name | Object | Claim type | Note |
 | ---- | ------ | ---- | ---- |
 | Add_Entity | Entity list | List | |
+| Get_Active_Tab | Entity | Element | |
 | Get_Active_Tab | Entity list | Element | |
-| Get_Component_ID | Entity | *Either* | TBD |
 | Get_Component_Ptr | Entity | Element | Claim remains after call |
-| Get_Entities_Matching | Entity | *Either* | TBD |
-| Initialize_World | Entity | List | TBD |
+| Get_Entities_Matching | Entity | Element | |
+| Initialize_World | Entity | List | |
 | Initialize_World | Entity list | List | Via Add_Entity call |
-| Make_Widget | Entity | List | TBD |
+| Make_Widget | Entity | List | |
 | Make_Widget | Entity list | List | Via Add_Entity call |
-| Make_Widget_With_BG | Entity | List | TBD |
+| Make_Widget_With_BG | Entity | List | |
 | Make_Widget_With_BG | Entity list | List | Via Make_Widget call |
-| Move_Widget | Entity | *Either* | TBD |
-| Move_Widget_By | Entity | *Either* | TBD |
-| Remove_Entity | Entity | List | TBD |
+| Move_Widget | Entity | Element | |
+| Move_Widget | Entity | List | |
+| Move_Widget_By | Entity | Element | |
+| Move_Widget_By | Entity | List | Via Move_Widget call |
 | Remove_Entity | Entity list | List | |
 | SelectionSystem | Entity list | Element | |
+| TabInitSystem | Entity | Element | |
 | TabInitSystem | Entity list | List | |
+| TabSwitchSystem | Entity | Element | |
 | TabSwitchSystem | Entity list | List | |
 
 ### Which need existing locks
@@ -67,6 +70,7 @@ Entity locks are not blocked by entity list locks; a component may be added to a
 | ---- | ------ | ---- | ---- |
 | Add_Component | Entity | List | |
 | Get_Component | Entity | *Either* | |
+| Get_Component_ID | Entity | *Either* | |
 | Get_Component_IDs | Entity | *Either* | |
 | Get_Entity_Components | Entity list | *Either* | |
 | Get_Entities_Matching | Entity list | *Either* | |
