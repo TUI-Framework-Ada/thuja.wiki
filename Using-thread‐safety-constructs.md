@@ -53,6 +53,7 @@ Entity locks are not blocked by entity list locks; a component may be added to a
 | Make_Widget | Entity list | List | Via Add_Entity call |
 | Make_Widget_With_BG | Entity | List | |
 | Make_Widget_With_BG | Entity list | List | Via Make_Widget call |
+| Mark_All_Flex_Dirty | Entity | Element | |
 | Move_Widget | Entity | Element | |
 | Move_Widget | Entity | List | |
 | Move_Widget_By | Entity | Element | |
